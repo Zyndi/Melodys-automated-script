@@ -4,7 +4,7 @@
 This script is designed to accelerate the post-formatting process for Windows systems. It automates various optimization tasks inspired by the [Melody video](https://youtu.be/F_4BPuqn0_o?si=fORdG5zBgEY3799F), excluding service deactivation, which varies for each Windows version and must be done manually by the user.
 
 ## Recommendation
-I recommend installing Windows without the internet to avoid creating a profile using a Microsoft account, and if possible, already having a video driver on a separate partition, as Windows Update will install an older version. After installation, you can connect to the network and wait for Windows Update to update whatever is necessary, so you can run the script without any problems
+I recommend installing Windows without the internet to avoid creating a profile using a Microsoft account, and if possible, already having a video driver on a separate partition, as Windows Update will install an older version. After installation, you can connect to the network and wait for Windows Update to update whatever is necessary, so you can run the script without any problems.
 
 ## Features
 - Enables PowerShell unrestricted mode.
@@ -32,7 +32,7 @@ I recommend installing Windows without the internet to avoid creating a profile 
 2. Run the script as an administrator inside the extracted folder.
 3. Follow the on-screen instructions.
 4. Reboot the system after the script finishes for changes to take effect.
-5. On boot, a CMD prompt will appear to finalize the script, wait for it to finish and reboot again
+5. On boot, a CMD prompt will appear to finalize the script, wait for it to finish and reboot again.
 
 ## Usage in video
 [video tutorial](https://youtu.be/fBckuUH2ITQ)
