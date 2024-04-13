@@ -23,7 +23,7 @@ I recommend installing Windows without the internet to avoid creating a profile 
 - Installs redistributables like Visual C++, DirectX, and .NET Frameworks.
 - Sets firewall inbound settings.
 - Grants permissions to system folders.
-- Offers internet tweaks specific to Windows 10 or 11.
+- Offers internet tweaks, the user can choose their preferred congestion provider.
 - Optimizes power plan settings.
 
 ## Usage
