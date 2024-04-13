@@ -1,5 +1,5 @@
 @echo off
-set Version=1.6
+set Version=1.8
 title Melody Video Tweaks
 color 03
 SetLocal EnableExtensions EnableDelayedExpansion
@@ -145,7 +145,8 @@ echo. >nul >> "%temp%\defender.bat"
 echo reg add "HKLM\SOFTWARE\Policies\Microsoft\MicrosoftEdge\PhishingFilter" /v "DontReportInfectionInformation" /t REG_DWORD /d 0 /f ^>nul >> "%temp%\defender.bat"
 move /y "%temp%\defender.bat" "C:\defender.bat" >nul
 start "" MinSudo.exe --NoLogo --TrustedInstaller --Privileged cmd /c "C:\defender.bat"
-timeout /t 1 >nul
+timeout /t 2 >nul
+del /F /Q C:\defender.bat
 cls
 
 call :melodyLogo
@@ -248,7 +249,7 @@ cls
 call :melodyLogo
 echo You want to use Melody profile for Openshell?
 echo 1. Yes
-echo 0. No
+echo 2. No
 
 set /p choice=Enter the number of the desired option and press Enter: 
 
@@ -261,7 +262,7 @@ if "%choice%"=="1" (
     exit /b 1
 )
 "C:\Program Files\Open-Shell\StartMenu.exe" -xml "%CD%\Melody.xml"
-) else if "%choice%"=="0" (
+) else if "%choice%"=="2" (
     echo Skip XML Profile install...
 	timeout /t 2 >nul
 ) else (
@@ -322,14 +323,14 @@ powershell bcdedit /set pciexpress forceddisable >nul
 
 echo You play Valorant?
 echo 1. Yes
-echo 0. No
+echo 2. No
 
 set /p choice=Enter the number of the desired option and press Enter: 
 
 if "%choice%"=="1" (
-    powershell bcdedit /set nx optout >nul
+    powershell bcdedit /set nx OptOut >nul
 )
-) else if "%choice%"=="0" (
+) else if "%choice%"=="2" (
     powershell bcdedit /set nx AlwaysOff >nul
 ) else (
     echo Invalid option. Please choose a valid option.
@@ -392,6 +393,7 @@ timeout /t 1 >nul
 cls
 
 call :melodyLogo
+REM (thx for amitxv)
 echo Powerplan settings...
 timeout /t 1 >nul
 REM Activate High Performance power plan
@@ -424,25 +426,35 @@ powercfg /setactive scheme_current
 cls
 
 call :melodyLogo
-echo What ur Windows version?
-echo 1. Windows 10
-echo 2. Windows 11
+echo Internet Tweaks
+echo What congestionprovider you want?
+echo newreno (focus on latency, recommended)
+echo bbr2 (focus on bandwidth and balanced latency, only Win11)
+echo dctcp (focus on lowest latency)
+echo 1. newreno
+echo 2. BBR2
+echo 3. dctcp
 
 set /p choice=Enter the number of the desired option and press Enter: 
 
 if "%choice%"=="1" (
-    echo Applying internet tweaks for Windows 10
+    echo Applying internet tweaks and newreno congestion provider
 	timeout /t 2 >nul
-    REM Command to download XML Profile
 	powershell netsh int tcp set security profiles=disable
 	netsh int tcp set global autotuninglevel=experimental
 	netsh int tcp set supp internet congestionprovider=newreno
 ) else if "%choice%"=="2" (
-    echo Applying internet tweaks for Windows 11
+    echo Applying internet tweaks and BBR2 congestion provider
 	timeout /t 2 >nul
 	powershell netsh int tcp set security profiles=disable
 	netsh int tcp set global autotuninglevel=experimental
 	netsh int tcp set supp internet congestionprovider=BBR2
+) else if "%choice%"=="3" (
+    echo Applying internet tweaks and BBR2 congestion provider
+	timeout /t 2 >nul
+	powershell netsh int tcp set security profiles=disable
+	netsh int tcp set global autotuninglevel=experimental
+	netsh int tcp set supp internet congestionprovider=dctcp
 ) else (
     echo Invalid option. Please choose a valid option.
 )
@@ -454,129 +466,6 @@ reg add "HKLM\System\ControlSet001\Services\SharedAccess\Parameters\FirewallPoli
 reg add "HKLM\System\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile" /v "DefaultInboundAction" /t REG_DWORD /d 0 /f >nul
 reg add "HKLM\System\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile" /v "DefaultInboundAction" /t REG_DWORD /d 0 /f >nul
 timeout /t 1 >nul
-cls
-
-call :melodyLogo
-echo Installing Reddists...
-timeout /t 5 > nul
-cls
-call :melodyLogo
-echo Granting permissions to C:\Windows\Temp folder...
-icacls "C:\Windows\Temp" /grant Everyone:(OI)(CI)F /T > NUL
-timeout /t 1 > nul
-cls
-REM Grant full access permissions to the Everyone group for the %temp%
-call :melodyLogo
-echo Granting permissions to %temp% folder...
-icacls "%temp%" /grant Everyone:(OI)(CI)F /T > NUL
-timeout /t 1 > nul
-cls
-
-call :melodyLogo
-echo Installing Visual C++...
-timeout /t 2 >nul
-cls
-call :melodyLogo
-echo Installing Visual C++
-echo.
-echo Press OK on any popups
-timeout /t 1 >nul
-powershell Invoke-WebRequest "https://github.com/abbodi1406/vcredist/releases/download/v0.79.0/VisualCppRedist_AIO_x86_x64.exe" -OutFile "%temp%\VisualCppRedist_AIO_x86_x64.exe" >nul 2>&1
-if not exist "%temp%\VisualCppRedist_AIO_x86_x64.exe" (
-    @echo Error: Failed to download Visual C++ redistributable package.
-    pause
-    exit /b 1
-)
-%temp%\VisualCppRedist_AIO_x86_x64.exe /aiA /gm2
-del /f "%temp%\VisualCppRedist_AIO_x86_x64.exe"
-cls
-
-call :melodyLogo
-echo Installing DirectX...
-timeout /t 2 >nul
-curl -g -k -L -# -o "C:\dxwebsetup.exe" "https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe"
-start /wait C:\dxwebsetup.exe /Q
-del /F /Q C:\dxwebsetup.exe
-cls
-
-call :melodyLogo
-echo Installing NetFramework 4.81...
-timeout /t 2 >nul
-powershell -Command "Invoke-WebRequest 'https://download.microsoft.com/download/4/b/2/cd00d4ed-ebdd-49ee-8a33-eabc3d1030e3/NDP481-x86-x64-AllOS-ENU.exe' -OutFile 'C:\NDP481-x86-x64-AllOS-ENU.exe'
-start /wait C:\NDP481-x86-x64-AllOS-ENU.exe /Q
-del /F /Q C:\NDP481-x86-x64-AllOS-ENU.exe
-cls
-
-call :melodyLogo
-echo Installing NetFramework 5 x64...
-timeout /t 2 >nul
-powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/3aa4e942-42cd-4bf5-afe7-fc23bd9c69c5/64da54c8864e473c19a7d3de15790418/windowsdesktop-runtime-5.0.17-win-x64.exe' -OutFile 'C:\windowsdesktop-runtime-5.0.17-win-x64.exe'
-start /wait C:\windowsdesktop-runtime-5.0.17-win-x64.exe /Q
-del /F /Q C:\windowsdesktop-runtime-5.0.17-win-x64.exe
-cls
-
-call :melodyLogo
-echo Installing NetFramework 5 x86...
-timeout /t 2 >nul
-powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/b6fe5f2a-95f4-46f1-9824-f5994f10bc69/db5ec9b47ec877b5276f83a185fdb6a0/windowsdesktop-runtime-5.0.17-win-x86.exe' -OutFile 'C:\windowsdesktop-runtime-5.0.17-win-x86.exe'
-start /wait C:\windowsdesktop-runtime-5.0.17-win-x86.exe /Q
-del /F /Q C:\windowsdesktop-runtime-5.0.17-win-x86.exe
-cls
-
-call :melodyLogo
-echo Installing NetFramework 6 x64...
-timeout /t 2 >nul
-powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/3ef3cd0c-8c7f-4146-bd8d-589d748b997e/3477d059f8fe5cceb5166b367d7995c6/windowsdesktop-runtime-6.0.27-win-x64.exe' -OutFile 'C:\windowsdesktop-runtime-6.0.27-win-x64.exe'
-start /wait C:\windowsdesktop-runtime-6.0.27-win-x64.exe /Q
-del /F /Q C:\windowsdesktop-runtime-6.0.27-win-x64.exe
-cls
-
-call :melodyLogo
-echo Installing NetFramework 6 x86...
-timeout /t 2 >nul
-powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/a9669480-f3e0-42a6-b381-108950dfe290/b54d6613c0fa2839c41d61478926ccb9/windowsdesktop-runtime-6.0.27-win-x86.exe' -OutFile 'C:\windowsdesktop-runtime-6.0.27-win-x86.exe'
-start /wait C:\windowsdesktop-runtime-6.0.27-win-x86.exe /Q
-del /F /Q C:\windowsdesktop-runtime-6.0.27-win-x86.exe
-cls
-
-call :melodyLogo
-echo Installing NetFramework 7 x64...
-timeout /t 2 >nul
-powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/38c809cc-858d-45ed-88f5-a7f098cab691/2e4f859f8f6cf64aa952df2a80f16d2e/windowsdesktop-runtime-7.0.16-win-x64.exe' -OutFile 'C:\windowsdesktop-runtime-7.0.16-win-x64.exe'
-start /wait C:\windowsdesktop-runtime-7.0.16-win-x64.exe /Q
-del /F /Q C:\windowsdesktop-runtime-7.0.16-win-x64.exe
-cls
-
-call :melodyLogo
-echo Installing NetFramework 7 x84...
-timeout /t 2 >nul
-powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/ff4b13ba-07aa-4aa7-b5ae-9111c363c802/5fdedee9a9fae645bfdda3a8930c923d/windowsdesktop-runtime-7.0.16-win-x86.exe' -OutFile 'C:\windowsdesktop-runtime-7.0.16-win-x86.exe'
-start /wait C:\windowsdesktop-runtime-7.0.16-win-x86.exe /Q
-del /F /Q C:\windowsdesktop-runtime-7.0.16-win-x86.exe
-cls
-
-call :melodyLogo
-echo Installing NetFramework 8 x64...
-timeout /t 2 >nul
-powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/84ba33d4-4407-4572-9bfa-414d26e7c67c/bb81f8c9e6c9ee1ca547396f6e71b65f/windowsdesktop-runtime-8.0.2-win-x64.exe' -OutFile 'C:\windowsdesktop-runtime-8.0.2-win-x64.exe'
-start /wait C:\windowsdesktop-runtime-8.0.2-win-x64.exe /Q
-del /F /Q C:\windowsdesktop-runtime-8.0.2-win-x64.exe
-cls
-
-call :melodyLogo
-echo Installing NetFramework 8 x86...
-timeout /t 2 >nul
-powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/9b77b480-7e32-4321-b417-a41e0f8ea952/3922bbf5538277b1d41e9b49ee443673/windowsdesktop-runtime-8.0.2-win-x86.exe' -OutFile 'C:\windowsdesktop-runtime-8.0.2-win-x86.exe'
-start /wait C:\windowsdesktop-runtime-8.0.2-win-x86.exe /Q
-del /F /Q C:\windowsdesktop-runtime-8.0.2-win-x86.exe
-cls
-
-call :melodyLogo
-echo Installing XNA...
-timeout /t 2 >nul
-curl -g -k -L -# -o "C:\XNA.msi" "https://download.microsoft.com/download/A/C/2/AC2C903B-E6E8-42C2-9FD7-BEBAC362A930/xnafx40_redist.msi"
-start /wait C:\XNA.msi /Q
-del /F /Q C:\XNA.msi
 cls
 
 call :melodyLogo
@@ -598,28 +487,32 @@ echo cls >> "%temp%\perfmon_temp.bat"
 
 move /y "%temp%\perfmon_temp.bat" "C:\perfmon.bat" >nul
 start "" MinSudo.exe --NoLogo --TrustedInstaller --Privileged cmd /c "C:\perfmon.bat"
-timeout /t 1 >nul
+timeout /t 2 >nul
 del /F /Q C:\perfmon.bat
 cls
 
 call :melodyLogo
-echo Making a update framework to start on next boot...
-timeout /t 5 >nul
-(
-  echo @echo off
-  echo echo Continuing... updating Framework
-  echo timeout /t 10
-  echo cls
-  echo start /wait "" "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngen.exe" update
-  echo start /wait "" "C:\Windows\Microsoft.NET\Framework\v4.0.30319\ngen.exe" update
-  echo cd C:\Windows\System32\
-  echo dism /online /cleanup-image /startcomponentcleanup /resetbase /defer
-  echo cls
-  echo echo restart computer to make changes...
-  echo timeout /t 10
-  echo del "\"%temp%\ngen_update.bat\"
-) > "%temp%\ngen_update.bat"
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce" /v "ngenUpdate" /t REG_SZ /d "\"%temp%\ngen_update.bat\"" /f
+echo Apply fix to Windows Explorer? (Windows 11 only/Highly recommended)
+echo 1. Yes
+echo 2. No
+
+set /p choice=Enter the number of the desired option and press Enter: 
+
+if "%choice%"=="1"(
+	echo reg add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\EventLog-Application" /v "Start" /t REG_DWORD /d 1 /f ^>nul >> "%temp%\fix.bat"
+	echo reg add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\EventLog-Security" /v "Start" /t REG_DWORD /d 1 /f ^>nul >> "%temp%\fix.bat"
+	echo reg add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\EventLog-System" /v "Start" /t REG_DWORD /d 1 /f ^>nul >> "%temp%\fix.bat"
+	move /y "%temp%\fix.bat" "C:\fix.bat" >nul
+	start "" MinSudo.exe --NoLogo --TrustedInstaller --Privileged cmd /c "C:\fix.bat"
+	timeout /t 2
+	del /F /Q C:\fix.bat
+) else if "%choice%"=="2"(
+	echo Skipping explorer fix...
+	timeout /t 2 >nul
+) else (
+    echo Invalid option. Please choose a valid option.
+)
+cls
 
 call :melodyLogo
 echo Applying Gpedit Tweaks...
@@ -630,6 +523,147 @@ echo On PolicyPlus click on share tab, IMPORT REG, select COMPUTER, select "gped
 echo Press any key to continue...
 pause > nul
 del /F /Q %temp%\PolicyPlus.exe
+cls
+
+call :melodyLogo
+echo You want to install all necessary redists?
+echo 1. Yes
+echo 2. No
+
+set /p choice=Enter the number of the desired option and press Enter:
+
+if "%choice%"=="1" (
+	call :melodyLogo
+	echo Installing Redists...
+	timeout /t 5 > nul
+	cls
+	
+	call :melodyLogo
+	echo Installing Visual C++
+	echo.
+	echo Press OK on any popups
+	timeout /t 1 >nul
+	powershell Invoke-WebRequest "https://github.com/abbodi1406/vcredist/releases/download/v0.79.0/VisualCppRedist_AIO_x86_x64.exe" -OutFile "%temp%\VisualCppRedist_AIO_x86_x64.exe" >nul 2>&1
+	if not exist "%temp%\VisualCppRedist_AIO_x86_x64.exe" (
+		@echo Error: Failed to download Visual C++ redistributable package.
+		pause
+	)
+	%temp%\VisualCppRedist_AIO_x86_x64.exe /aiA /gm2
+	del /f "%temp%\VisualCppRedist_AIO_x86_x64.exe"
+	cls
+	
+	call :melodyLogo
+	echo Installing DirectX...
+	timeout /t 2 >nul
+	curl -g -k -L -# -o "C:\dxwebsetup.exe" "https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe"
+	start /wait C:\dxwebsetup.exe /Q
+	del /F /Q C:\dxwebsetup.exe
+	cls
+	
+	call :melodyLogo
+	echo Making a update framework to start on next boot...
+	timeout /t 5 >nul
+	(
+	echo @echo off
+	echo echo Continuing... updating Framework
+	echo timeout /t 10
+	echo cls
+	echo start /wait "" "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngen.exe" update
+	echo start /wait "" "C:\Windows\Microsoft.NET\Framework\v4.0.30319\ngen.exe" update
+	echo cd C:\Windows\System32\
+	echo dism /online /cleanup-image /startcomponentcleanup /resetbase /defer
+	echo cls
+	echo echo restart computer to make changes...
+	echo timeout /t 10
+	echo del "\"%temp%\ngen_update.bat\"
+	) > "%temp%\ngen_update.bat"
+	reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce" /v "ngenUpdate" /t REG_SZ /d "\"%temp%\ngen_update.bat\"" /f
+	
+	call :melodyLogo
+	echo Installing NetFramework 5 x64...
+	timeout /t 2 >nul
+	powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/3aa4e942-42cd-4bf5-afe7-fc23bd9c69c5/64da54c8864e473c19a7d3de15790418/windowsdesktop-runtime-5.0.17-win-x64.exe' -OutFile 'C:\windowsdesktop-runtime-5.0.17-win-x64.exe'
+	start /wait C:\windowsdesktop-runtime-5.0.17-win-x64.exe /Q
+	del /F /Q C:\windowsdesktop-runtime-5.0.17-win-x64.exe
+	cls
+	
+	call :melodyLogo
+	echo Installing NetFramework 5 x86...
+	timeout /t 2 >nul
+	powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/b6fe5f2a-95f4-46f1-9824-f5994f10bc69/db5ec9b47ec877b5276f83a185fdb6a0/windowsdesktop-runtime-5.0.17-win-x86.exe' -OutFile 'C:\windowsdesktop-runtime-5.0.17-win-x86.exe'
+	start /wait C:\windowsdesktop-runtime-5.0.17-win-x86.exe /Q
+	del /F /Q C:\windowsdesktop-runtime-5.0.17-win-x86.exe
+	cls
+	
+	call :melodyLogo
+	echo Installing NetFramework 6 x64...
+	timeout /t 2 >nul
+	powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/3ef3cd0c-8c7f-4146-bd8d-589d748b997e/3477d059f8fe5cceb5166b367d7995c6/windowsdesktop-runtime-6.0.27-win-x64.exe' -OutFile 'C:\windowsdesktop-runtime-6.0.27-win-x64.exe'
+	start /wait C:\windowsdesktop-runtime-6.0.27-win-x64.exe /Q
+	del /F /Q C:\windowsdesktop-runtime-6.0.27-win-x64.exe
+	cls
+	
+	call :melodyLogo
+	echo Installing NetFramework 6 x86...
+	timeout /t 2 >nul
+	powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/a9669480-f3e0-42a6-b381-108950dfe290/b54d6613c0fa2839c41d61478926ccb9/windowsdesktop-runtime-6.0.27-win-x86.exe' -OutFile 'C:\windowsdesktop-runtime-6.0.27-win-x86.exe'
+	start /wait C:\windowsdesktop-runtime-6.0.27-win-x86.exe /Q
+	del /F /Q C:\windowsdesktop-runtime-6.0.27-win-x86.exe
+	cls
+	
+	call :melodyLogo
+	echo Installing NetFramework 7 x64...
+	timeout /t 2 >nul
+	powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/38c809cc-858d-45ed-88f5-a7f098cab691/2e4f859f8f6cf64aa952df2a80f16d2e/windowsdesktop-runtime-7.0.16-win-x64.exe' -OutFile 'C:\windowsdesktop-runtime-7.0.16-win-x64.exe'
+	start /wait C:\windowsdesktop-runtime-7.0.16-win-x64.exe /Q
+	del /F /Q C:\windowsdesktop-runtime-7.0.16-win-x64.exe
+	cls
+	
+	call :melodyLogo
+	echo Installing NetFramework 7 x84...
+	timeout /t 2 >nul
+	powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/ff4b13ba-07aa-4aa7-b5ae-9111c363c802/5fdedee9a9fae645bfdda3a8930c923d/windowsdesktop-runtime-7.0.16-win-x86.exe' -OutFile 'C:\windowsdesktop-runtime-7.0.16-win-x86.exe'
+	start /wait C:\windowsdesktop-runtime-7.0.16-win-x86.exe /Q
+	del /F /Q C:\windowsdesktop-runtime-7.0.16-win-x86.exe
+	cls
+	
+	call :melodyLogo
+	echo Installing NetFramework 8 x64...
+	timeout /t 2 >nul
+	powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/84ba33d4-4407-4572-9bfa-414d26e7c67c/bb81f8c9e6c9ee1ca547396f6e71b65f/windowsdesktop-runtime-8.0.2-win-x64.exe' -OutFile 'C:\windowsdesktop-runtime-8.0.2-win-x64.exe'
+	start /wait C:\windowsdesktop-runtime-8.0.2-win-x64.exe /Q
+	del /F /Q C:\windowsdesktop-runtime-8.0.2-win-x64.exe
+	cls
+	
+	call :melodyLogo
+	echo Installing NetFramework 8 x86...
+	timeout /t 2 >nul
+	powershell -Command "Invoke-WebRequest 'https://download.visualstudio.microsoft.com/download/pr/9b77b480-7e32-4321-b417-a41e0f8ea952/3922bbf5538277b1d41e9b49ee443673/windowsdesktop-runtime-8.0.2-win-x86.exe' -OutFile 'C:\windowsdesktop-runtime-8.0.2-win-x86.exe'
+	start /wait C:\windowsdesktop-runtime-8.0.2-win-x86.exe /Q
+	del /F /Q C:\windowsdesktop-runtime-8.0.2-win-x86.exe
+	cls
+	
+	call :melodyLogo
+	echo Installing XNA...
+	timeout /t 2 >nul
+	curl -g -k -L -# -o "C:\XNA.msi" "https://download.microsoft.com/download/A/C/2/AC2C903B-E6E8-42C2-9FD7-BEBAC362A930/xnafx40_redist.msi"
+	start /wait C:\XNA.msi /Q
+	del /F /Q C:\XNA.msi
+	cls
+	
+	call :melodyLogo
+	echo Installing NetFramework 4.81...
+	timeout /t 2 >nul
+	powershell -Command "Invoke-WebRequest 'https://download.microsoft.com/download/4/b/2/cd00d4ed-ebdd-49ee-8a33-eabc3d1030e3/NDP481-x86-x64-AllOS-ENU.exe' -OutFile 'C:\NDP481-x86-x64-AllOS-ENU.exe'
+	start /wait C:\NDP481-x86-x64-AllOS-ENU.exe /Q
+	del /F /Q C:\NDP481-x86-x64-AllOS-ENU.exe
+	cls
+) else if "%choice%"=="2" (
+	echo Skipping redists install...
+) else (
+    echo Invalid option. Please choose a valid option.
+)
+cls
 
 call :melodyLogo
 echo Finished... Restart computer to make changes
