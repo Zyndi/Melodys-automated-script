@@ -1,5 +1,5 @@
 @echo off
-set Version=1.8
+set Version=1.9
 title Melody Video Tweaks
 color 03
 SetLocal EnableExtensions EnableDelayedExpansion
@@ -198,14 +198,14 @@ cls
 ) else if "%choice%"=="3" (
     echo Downloading Brave...
     REM Command to download Brave
-	powershell Invoke-WebRequest "https://github.com/brave/brave-browser/releases/download/v1.63.165/BraveBrowserStandaloneSetup.exe" -OutFile "%temp%\BraveBrowserStandaloneSetup.exe" >nul 2>&1
-if not exist "%temp%\BraveBrowserStandaloneSetup.exe" (
+	powershell Invoke-WebRequest "https://github.com/brave/brave-browser/releases/download/v1.65.110/BraveBrowserStandaloneSilentSetup.exe" -OutFile "%temp%\BraveBrowserStandaloneSetup.exe" >nul 2>&1
+if not exist "%temp%\BraveBrowserStandaloneSilentSetup.exe" (
     @echo Error: Failed to download Brave browser.
     pause
     exit /b 1
 )
-%temp%\BraveBrowserStandaloneSetup.exe /y
-del /f "%temp%\BraveBrowserStandaloneSetup.exe"
+%temp%\BraveBrowserStandaloneSilentSetup.exe /y
+del /f "%temp%\BraveBrowserStandaloneSilentSetup.exe"
 cls
 ) else if "%choice%"=="0" (
 	echo Skip browser install...
@@ -498,7 +498,7 @@ echo 2. No
 
 set /p choice=Enter the number of the desired option and press Enter: 
 
-if "%choice%"=="1"(
+if "%choice%"=="1" (
 	echo reg add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\EventLog-Application" /v "Start" /t REG_DWORD /d 1 /f ^>nul >> "%temp%\fix.bat"
 	echo reg add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\EventLog-Security" /v "Start" /t REG_DWORD /d 1 /f ^>nul >> "%temp%\fix.bat"
 	echo reg add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\EventLog-System" /v "Start" /t REG_DWORD /d 1 /f ^>nul >> "%temp%\fix.bat"
@@ -506,7 +506,7 @@ if "%choice%"=="1"(
 	start "" MinSudo.exe --NoLogo --TrustedInstaller --Privileged cmd /c "C:\fix.bat"
 	timeout /t 2
 	del /F /Q C:\fix.bat
-) else if "%choice%"=="2"(
+) else if "%choice%"=="2" (
 	echo Skipping explorer fix...
 	timeout /t 2 >nul
 ) else (
