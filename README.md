@@ -22,13 +22,12 @@ I recommend installing Windows without the internet to avoid creating a profile 
 - Apply the gpedit settings.
 - Installs redistributables like Visual C++, DirectX, and .NET Frameworks.
 - Sets firewall inbound settings.
-- Grants permissions to system folders.
 - Offers internet tweaks, the user can choose their preferred congestion provider.
 - Optimizes power plan settings.
 
 ## Usage
-0. Disable defender before using this script.
-1. Clone or download the zip file.
+0. Clone or download the zip file.
+1. Disable Windows Defender before using this script.
 2. Run the script as an administrator inside the extracted folder.
 3. Follow the on-screen instructions.
 4. Reboot the system after the script finishes for changes to take effect.
@@ -40,6 +39,7 @@ I recommend installing Windows without the internet to avoid creating a profile 
 ## Disclaimer
 - Use this script at your own risk. Always ensure you have backups of important data before making system changes.
 - The script may have different effects depending on your system configuration and version.
+- Be careful when running the script on Windows 11, it might break the file explorer.
 
 ## Software credits
 [abbodi1406](https://github.com/abbodi1406) from Visual C++ reddist software
